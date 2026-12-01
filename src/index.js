@@ -1,5 +1,8 @@
 import React from "react";
 import ReactDOM from "react-dom";
+// Bootstrap first, so it sits before the app's own CSS in the cascade
+// (as it did when loaded via <link> from the CDN).
+import "bootstrap/dist/css/bootstrap.min.css";
 import "./index.css";
 import "leaflet/dist/leaflet.css";
 import "leaflet-draw/dist/leaflet.draw.css";
