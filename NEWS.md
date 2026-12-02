@@ -1,8 +1,15 @@
 # News / Release Notes
 
+## 2.8.2
+
+_02-Dec-2026_
+
+- [Remove inline scripts and Bootstrap CDN for strict CSP](https://github.com/pacificclimate/climate-explorer-frontend/pull/494)
+
 ## 2.8.1
 
 _23-Oct-2026_
+
 - Rebuild image with latest Node.js 24.x patch release.
 
 ## 2.8.0
