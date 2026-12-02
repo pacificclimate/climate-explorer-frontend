@@ -31,8 +31,6 @@
   // Comment out to connect as root instead. More info: https://aka.ms/vscode-remote/containers/non-root.
   "remoteUser": "vscode",
   "runArgs": [
-    // allow container to be treated with no network isolation
-    "--network=host",
     // give a nicer name to the container
     "--name",
     "ce_frontend_${localEnv:USER}"
