@@ -1,5 +1,5 @@
 import L from "leaflet";
-import axios from "axios";
+import get from "../../data-services/http.js";
 
 // TODO: https://github.com/pacificclimate/climate-explorer-frontend/issues/123
 const LeafletNcWMSAutosetColorscaleControl = L.Control.extend({
@@ -41,7 +41,8 @@ const LeafletNcWMSAutosetColorscaleControl = L.Control.extend({
     // TODO: https://github.com/pacificclimate/climate-explorer-frontend/issues/124
     this.layers.forEach((layer) => {
       if (layer) {
-        axios(layer._url, {
+        const requestedLayers = layer.wmsParams.layers;
+        get(layer._url, {
           params: {
             request: "GetMetadata",
             item: "minmax",
@@ -58,10 +59,7 @@ const LeafletNcWMSAutosetColorscaleControl = L.Control.extend({
           },
         }).then((response) => {
           this.layers.forEach((layer) => {
-            if (
-              layer &&
-              layer.wmsParams.layers === response.config.params.layers
-            ) {
+            if (layer && layer.wmsParams.layers === requestedLayers) {
               layer.setParams({
                 colorscalerange: `${response.data.min},${response.data.max}`,
               });
