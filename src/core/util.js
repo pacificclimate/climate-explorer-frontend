@@ -101,7 +101,7 @@ export function parseWatershedTableData(data, area) {
 
 /*
  * Basic validation of data fetched from a "data" call to the climate
- * explorer backend. Accepts an axios response object, throws an error if
+ * explorer backend. Accepts an HTTP response object, throws an error if
  * anything is missing, otherwise returns the object unaltered.
  */
 export function validateLongTermAverageData(response) {
@@ -118,7 +118,7 @@ export function validateLongTermAverageData(response) {
 
 /*
  * Basic validation of data fetched from a "multistats" call to the climate
- * explorer API. Accepts an axios response object, throws an error if
+ * explorer API. Accepts an HTTP response object, throws an error if
  * any of the expected stats are missing, otherwise, returns the object unaltered.
  */
 export function validateStatsData(response) {
@@ -142,9 +142,9 @@ export function validateStatsData(response) {
 
 /*
  * Basic validation of data fetched from a "timeseries" call to the climate
- * explorer API. Accepts an axios response object, throws an error if
+ * explorer API. Accepts an HTTP response object, throws an error if
  * any expected data is missing, or if the time resolution isn't monthly,
- * seasonal, or yearly. Otherwise returns the axios response object unaltered.
+ * seasonal, or yearly. Otherwise returns the HTTP response object unaltered.
  */
 export function validateAnnualCycleData(response) {
   if (_.isEmpty(response.data) || typeof response.data === "string") {
@@ -162,7 +162,7 @@ export function validateAnnualCycleData(response) {
 
 /*
  * Very basic validation of data fetched from a "timeseries" call to the
- * climate explorer API. Accepts an axios response object and checks to make
+ * climate explorer API. Accepts an HTTP response object and checks to make
  * sure it has id, units, and at least one timestamp.
  */
 export function validateUnstructuredTimeseriesData(response) {
@@ -180,7 +180,7 @@ export function validateUnstructuredTimeseriesData(response) {
 
 /*
  * Basic validation of data fetched from a "watershed" call to the climate
- * explorer backend. Accepts an axios response object, throws an error if
+ * explorer backend. Accepts an HTTP response object, throws an error if
  * anything is missing, otherwise returns the object unaltered.
  */
 export function validateWatershedData(response) {

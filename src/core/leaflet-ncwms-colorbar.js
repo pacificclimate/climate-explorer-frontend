@@ -3,7 +3,7 @@
  * Compatible with any ncWMS server which fulfills `minmax` and
  * `layerDetails` `GetMetadata` requests.
  */
-import axios from "axios";
+import get from "../data-services/http.js";
 import { getVariableOptions, PRECISION } from "./util";
 import L from "leaflet";
 
@@ -99,8 +99,7 @@ var ncWMSColorbarControl = L.Control.extend({
       this.redraw();
     } else {
       // Get layer bounds from `layerDetails`
-      var getLayerInfo = axios(this.layer._url, {
-        dataType: "json",
+      var getLayerInfo = get(this.layer._url, {
         params: {
           request: "GetMetadata",
           item: "layerDetails",
@@ -123,7 +122,7 @@ var ncWMSColorbarControl = L.Control.extend({
           //of this file.
           bbox = [-150, 40, -50, 90];
         }
-        return axios(this.layer._url, {
+        return get(this.layer._url, {
           params: {
             request: "GetMetadata",
             item: "minmax",

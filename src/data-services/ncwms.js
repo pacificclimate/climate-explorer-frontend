@@ -1,7 +1,7 @@
 // Data service for ncWMS HTTP API requests.
 // Includes both HTTP request functions and supporting functions.
 
-import axios from "axios/index";
+import get from "./http.js";
 import _ from "lodash";
 
 export function getBaseWMSParams({
@@ -82,7 +82,7 @@ export function getLayerMinMax(layer, props, bounds) {
 
   const { layers, version, srs, time } = getWMSParams(layer, props[layer]);
 
-  return axios(window.env.REACT_APP_NCWMS_URL, {
+  return get(window.env.REACT_APP_NCWMS_URL, {
     params: {
       styles: "default-scalar",
       request: "GetMetadata",

@@ -1,16 +1,14 @@
 import _ from "lodash";
-import { saveAs } from "filesaver.js";
-import togeojson from "togeojson";
+import { saveAs } from "../utils/download";
 import { parse, stringify } from "wellknown";
-import _tokml from "tokml";
-import _togpx from "togpx";
+import { toKML, toGPX } from "./geo-xml";
 import shp from "shpjs";
-import { write } from "shp-write";
-import JSZip from "jszip"; // Installed by `shp-write`; apparently not
-import geojson from "shp-write/src/geojson";
-import prj from "shp-write/src/prj";
+import write from "@mapbox/shp-write/src/write";
+import JSZip from "jszip";
+import geojson from "@mapbox/shp-write/src/geojson";
+import prj from "@mapbox/shp-write/src/prj";
 
-function createZippedShapefile(gj, options) {
+export function createZippedShapefile(gj, options) {
   // Alternate to function `zip` in `shp-write/src/zip`, but with option to
   // store files in root of zipped shapefile.
   //
@@ -26,7 +24,7 @@ function createZippedShapefile(gj, options) {
 
   const zip = new JSZip(),
     folder = options && options.folder,
-    layers = folder ? zip : zip.folder(folder);
+    layers = folder ? zip.folder(folder) : zip;
 
   [geojson.point(gj), geojson.line(gj), geojson.polygon(gj)].forEach(
     function (l) {
@@ -53,20 +51,15 @@ function createZippedShapefile(gj, options) {
     },
   );
 
-  const generateOptions = { compression: "STORE" };
-
-  if (!process.browser) {
-    generateOptions.type = "nodebuffer";
-  }
-
-  return zip.generate(generateOptions);
+  return zip.generateAsync({ compression: "STORE", type: "uint8array" });
 }
 
 function saveZippedShapefile(gj, options) {
   // Alternate to function `download` in `shp-write`, but with option to
   // store files in root of zipped shapefile. See `createZippedShapefile`.
-  const content = createZippedShapefile(gj, options);
-  window.location.href = "data:application/zip;base64," + content;
+  return createZippedShapefile(gj, options).then((content) =>
+    saveAs(new Blob([content], { type: "application/zip" }), "feature.zip"),
+  );
 }
 
 var g = {
@@ -95,20 +88,12 @@ var g = {
     return this.feature ? stringify(this.feature) : undefined;
   },
 
-  kml: function (k) {
-    this.feature = togeojson.kml(k);
-  },
-
   toKML: function () {
-    return _tokml(this.feature);
-  },
-
-  gpx: function (gpx) {
-    this.feature = togeojson.gpx(gpx);
+    return toKML(this.feature);
   },
 
   toGPX: function () {
-    return _togpx(this.feature);
+    return toGPX(this.feature);
   },
 
   toFeatureCollection: function () {
@@ -149,8 +134,9 @@ var g = {
         break;
 
       case "shp":
-        saveZippedShapefile(this.toFeatureCollection(this.toGeoJSONobj()));
-        break;
+        return saveZippedShapefile(
+          this.toFeatureCollection(this.toGeoJSONobj()),
+        );
 
       default:
         break;
