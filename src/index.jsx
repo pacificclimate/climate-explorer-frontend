@@ -1,5 +1,5 @@
 import React from "react";
-import ReactDOM from "react-dom";
+import { createRoot } from "react-dom/client";
 // Bootstrap first, so it sits before the app's own CSS in the cascade
 // (as it did when loaded via <link> from the CDN).
 import "bootstrap/dist/css/bootstrap.min.css";
@@ -23,11 +23,10 @@ const loadTexts = makeYamlLoader(
 );
 
 const renderApp = () => {
-  ReactDOM.render(
+  createRoot(document.getElementById("wrapper")).render(
     <ExternalText.Provider loadTexts={loadTexts}>
       <App />
     </ExternalText.Provider>,
-    document.getElementById("wrapper"),
   );
 };
 
