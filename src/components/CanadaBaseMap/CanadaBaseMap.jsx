@@ -6,6 +6,7 @@ import _ from "lodash";
 import L from "../../core/leaflet";
 
 import { MapContainer, WMSTileLayer } from "react-leaflet";
+import EEZLayer from "../EEZLayer/EEZLayer.jsx";
 import "./CanadaBaseMap.css";
 import { generateResolutions } from "../../core/map-utils";
 
@@ -71,6 +72,7 @@ class CanadaBaseMap extends React.Component {
           version={"1.3.0"}
           crs={L.CRS.EPSG4326}
         />
+        <EEZLayer url={window.env.REACT_APP_EEZ_GEOJSON_URL} />
         {this.props.children}
       </MapContainer>
     );

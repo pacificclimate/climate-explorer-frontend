@@ -63,6 +63,7 @@
 
 import PropTypes from "prop-types";
 import React from "react";
+import { Pane } from "react-leaflet";
 
 import _ from "lodash";
 
@@ -345,7 +346,9 @@ class DataMap extends React.Component {
 
     return (
       <CanadaBaseMap mapRef={this.handleMapRef}>
-        {dataLayers}
+        <Pane name="climate" style={{ zIndex: 300 }}>
+          {dataLayers}
+        </Pane>
 
         <LayerOpacityControl
           layerOpacity={this.state.layerOpacity}

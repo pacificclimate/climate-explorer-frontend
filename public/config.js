@@ -3,6 +3,7 @@ window.env = {
   PUBLIC_URL: "",
   REACT_APP_TILECACHE_URL:
     "https://beehive.pacificclimate.org/mapproxy/service",
+  REACT_APP_EEZ_GEOJSON_URL: "/tiles/eez/eez_boundaries_canada_v12.geojson",
   REACT_APP_NCWMS_URL: "https://beehive.pacificclimate.org/ncwms",
   REACT_APP_CE_BACKEND_URL: "https://beehive.pacificclimate.org/pcex/api",
   REACT_APP_CE_ENSEMBLE_NAME: "ce_files",

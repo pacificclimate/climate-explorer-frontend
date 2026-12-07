@@ -5,6 +5,14 @@ export default defineConfig(({ command }) => ({
   // Production files use a token that docker/entrypoint.sh replaces from the
   // runtime config.js. Development stays rooted at the Vite server.
   base: command === "serve" ? "/" : "https://REPLACE_PUBLIC_URL/",
+  server: {
+    proxy: {
+      "^/tiles/eez/eez_boundaries_canada_v12\\.geojson(?:\\?|$)": {
+        target: "https://beehive.pacificclimate.org",
+        changeOrigin: true,
+      },
+    },
+  },
   plugins: [
     react(),
     {
