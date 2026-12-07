@@ -32,9 +32,7 @@ Configuration variables for configuring the app are:
 
 `PUBLIC_URL`
 
-- Base **URL** for CE frontend app.
-- For production, set this to the URL for CE configured in our proxy server.
-- **WARNING**: The path component of this value **MUST** match `REACT_APP_CE_BASE_PATH` (see below).
+- Base URL for the frontend. Use an empty string for the origin root, a root-relative path such as `/pcex/app`, or the full public URL configured in the reverse proxy.
 
 `APP_VERSION`
 
@@ -181,16 +179,11 @@ They can be used to configure specific builds.
 
 #### Routing and base path
 
-A key requirement is to be able to configure at run time the the URL at which the app is deployed.
-
-Because we are using React Router v4 (react-router-dom), and therefore the HTML5 `pushState` history API via
-its [dependency](https://reacttraining.com/react-router/web/api/history)
-[`history`](https://github.com/ReactTraining/history),
-we cannot rely on a fixed `package.json` `homepage` property.
-
-Instead the Vite production build emits a `%REPLACE_PUBLIC_URL%` token. The Docker
-entrypoint replaces that token from runtime `config.js`, preserving deployment at a
-configurable base URL without baking the deployment URL into the image.
+The Docker entrypoint replaces Vite's URL placeholders using `PUBLIC_URL` from
+`/app/config.js` at startup. React Router uses its path as the router basename.
+nginx serves the build at that prefix and at the container root so the reverse
+proxy can forward or strip the prefix. Recreate the container after changing
+`PUBLIC_URL`.
 
 The value is used for dynamic configuration assets such as external text and
 variable configuration files. It may include a hostname, which is useful when
@@ -205,7 +198,9 @@ It can also be useful in development; for example, to test a proposed volume mou
 #### Build docker image manually
 
 A Makefile has been included for helping execute the creation of a docker image. This can be executed
-via the command `make image`. It will build the javascript code into `build/` and create a docker image.
+via the command `make image`. Node and npm build the frontend into `build/`.
+The production image serves those files with unprivileged nginx on Alpine Slim
+on port 8080. Docker uses Alpine's bundled `wget` to check `/healthcheck.js`.
 
 #### Run docker image
 
