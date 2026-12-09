@@ -26,14 +26,14 @@
 import PropTypes from "prop-types";
 import React from "react";
 import Loader from "react-loader";
-import { Row, Col, Panel } from "react-bootstrap";
+import { Row, Col, Card } from "react-bootstrap";
 
 import _ from "lodash";
 
 import "../MapController.module.css";
 import DataMap from "../../DataMap/DataMap.jsx";
 import MapLegend from "../../MapLegend/MapLegend.jsx";
-import MapSettings from "../../MapSettings/MapSettings.js";
+import MapSettings from "../../MapSettings/MapSettings.jsx";
 import StaticControl from "../../StaticControl/StaticControl.jsx";
 
 import {
@@ -276,18 +276,35 @@ export default class PrecipMapController extends React.Component {
     );
 
     return (
-      <Panel>
-        <Panel.Heading>
-          <Panel.Title>
+      <Card>
+        <Card.Header>
+          <Card.Title>
             <Row>
-              <Col lg={2}>{mapPanelLabel}</Col>
-              <Col lg={10}>{mapLegend}</Col>
+              <Col xl={2}>{mapPanelLabel}</Col>
+              <Col xl={10}>{mapLegend}</Col>
             </Row>
-          </Panel.Title>
-        </Panel.Heading>
-        <Panel.Body className={styles.mapcontroller}>
+          </Card.Title>
+        </Card.Header>
+        <Card.Body className={styles.mapcontroller}>
           {this.state.raster.times ? (
             <DataMap
+              mapSettings={
+                <MapSettings
+                  meta={this.props.meta}
+                  comparandMeta={this.props.comparandMeta}
+                  dataSpec={currentDataSpec(this.state)}
+                  onDataSpecChange={this.updateDataSpec}
+                  raster={{
+                    ...this.state.raster,
+                    onChangeTime: this.handleChangeTime,
+                    onChangePalette: this.handleChangeRasterPalette,
+                    onChangeScale: this.handleChangeRasterScale,
+                  }}
+                  //does have a comparand, but comparand has no user-configurable params.
+                  hasComparand={false}
+                  timesLinkable={false}
+                />
+              }
               raster={{
                 ...getDatasetIdentifiers(
                   this.props,
@@ -316,32 +333,13 @@ export default class PrecipMapController extends React.Component {
               area={this.props.area}
               pointSelect={false}
             >
-              <StaticControl position="topright">
-                <MapSettings
-                  title="Map Settings"
-                  meta={this.props.meta}
-                  comparandMeta={this.props.comparandMeta}
-                  dataSpec={currentDataSpec(this.state)}
-                  onDataSpecChange={this.updateDataSpec}
-                  raster={{
-                    ...this.state.raster,
-                    onChangeTime: this.handleChangeTime,
-                    onChangePalette: this.handleChangeRasterPalette,
-                    onChangeScale: this.handleChangeRasterScale,
-                  }}
-                  //does have a comparand, but comparand has no user-configurable params.
-                  hasComparand={false}
-                  timesLinkable={false}
-                />
-              </StaticControl>
-
               <StaticControl position="bottomleft">{mapLegend}</StaticControl>
             </DataMap>
           ) : (
             <Loader />
           )}
-        </Panel.Body>
-      </Panel>
+        </Card.Body>
+      </Card>
     );
   }
 }
