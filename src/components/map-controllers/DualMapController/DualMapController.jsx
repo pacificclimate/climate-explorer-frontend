@@ -31,7 +31,7 @@ import _ from "lodash";
 import "../MapController.module.css";
 import DataMap from "../../DataMap/DataMap.jsx";
 import MapLegend from "../../MapLegend/MapLegend.jsx";
-import MapSettings from "../../MapSettings/MapSettings.js";
+import MapSettings from "../../MapSettings/MapSettings.jsx";
 import StaticControl from "../../StaticControl/StaticControl.jsx";
 
 import {
@@ -323,6 +323,27 @@ export default class DualMapController extends React.Component {
         <Card.Body className={styles.mapcontroller}>
           {this.state.raster.times || this.state.isoline.times ? (
             <DataMap
+              mapSettings={
+                <MapSettings
+                  meta={this.props.meta}
+                  dataSpec={currentDataSpec(this.state)}
+                  onDataSpecChange={this.updateDataSpec}
+                  raster={{
+                    ...this.state.raster,
+                    onChangeTime: this.handleChangeVariableTime,
+                    onChangePalette: this.handleChangeRasterPalette,
+                    onChangeScale: this.handleChangeRasterScale,
+                  }}
+                  hasComparand={hasValidData("comparand", this.props)}
+                  timesLinkable={this.timesMatch()}
+                  isoline={{
+                    ...this.state.isoline,
+                    onChangeTime: this.handleChangeComparandTime,
+                    onChangePalette: this.handleChangeIsolinePalette,
+                    onChangeScale: this.handleChangeIsolineScale,
+                  }}
+                />
+              }
               raster={{
                 ...getDatasetIdentifiers(
                   this.props,
@@ -351,30 +372,6 @@ export default class DualMapController extends React.Component {
               area={this.props.area}
               pointSelect={false}
             >
-              <StaticControl position="topright">
-                <MapSettings
-                  title="Map Settings"
-                  meta={this.props.meta}
-                  comparandMeta={this.props.comparandMeta}
-                  dataSpec={currentDataSpec(this.state)}
-                  onDataSpecChange={this.updateDataSpec}
-                  raster={{
-                    ...this.state.raster,
-                    onChangeTime: this.handleChangeVariableTime,
-                    onChangePalette: this.handleChangeRasterPalette,
-                    onChangeScale: this.handleChangeRasterScale,
-                  }}
-                  hasComparand={hasValidData("comparand", this.props)}
-                  timesLinkable={this.timesMatch()}
-                  isoline={{
-                    ...this.state.isoline,
-                    onChangeTime: this.handleChangeComparandTime,
-                    onChangePalette: this.handleChangeIsolinePalette,
-                    onChangeScale: this.handleChangeIsolineScale,
-                  }}
-                />
-              </StaticControl>
-
               <StaticControl position="bottomleft">{mapLegend}</StaticControl>
             </DataMap>
           ) : (

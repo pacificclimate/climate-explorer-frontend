@@ -17,3 +17,36 @@
   align-items: flex-start;
   flex-wrap: wrap;
 }
+
+@media (max-width: 767.98px) {
+  .branding {
+    max-width: 100%;
+  }
+
+  .pcic_logo {
+    width: 100%;
+    height: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  .pcic_logo img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .mainNav :global(.navbar-nav) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    margin-right: 0;
+    padding-block: 0.25rem;
+  }
+
+  .mainNav :global(.navbar-nav > a) {
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.5rem 0.25rem;
+    text-align: center;
+  }
+}
