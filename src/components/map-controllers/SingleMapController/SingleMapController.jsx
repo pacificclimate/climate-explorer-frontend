@@ -33,7 +33,7 @@ import _ from "lodash";
 import "../MapController.module.css";
 import DataMap from "../../DataMap/DataMap.jsx";
 import MapLegend from "../../MapLegend/MapLegend.jsx";
-import MapSettings from "../../MapSettings/MapSettings.js";
+import MapSettings from "../../MapSettings/MapSettings.jsx";
 import StaticControl from "../../StaticControl/StaticControl.jsx";
 
 import {
@@ -249,6 +249,21 @@ export default class SingleMapController extends React.Component {
         <Card.Body className={styles.mapcontroller}>
           {this.state.raster.times ? (
             <DataMap
+              mapSettings={
+                <MapSettings
+                  meta={this.props.meta}
+                  dataSpec={currentDataSpec(this.state)}
+                  onDataSpecChange={this.updateDataSpec}
+                  raster={{
+                    ...this.state.raster,
+                    onChangeTime: this.handleChangeVariableTime,
+                    onChangePalette: this.handleChangeRasterPalette,
+                    onChangeScale: this.handleChangeRasterScale,
+                  }}
+                  hasComparand={false}
+                  timesLinkable={false}
+                />
+              }
               raster={{
                 ...getDatasetIdentifiers(
                   this.props,
@@ -266,23 +281,6 @@ export default class SingleMapController extends React.Component {
               pointSelect={this.props.pointSelect}
               watershedEnsemble={this.props.watershedEnsemble}
             >
-              <StaticControl position="topright">
-                <MapSettings
-                  title="Map Settings"
-                  meta={this.props.meta}
-                  dataSpec={currentDataSpec(this.state)}
-                  onDataSpecChange={this.updateDataSpec}
-                  raster={{
-                    ...this.state.raster,
-                    onChangeTime: this.handleChangeVariableTime,
-                    onChangePalette: this.handleChangeRasterPalette,
-                    onChangeScale: this.handleChangeRasterScale,
-                  }}
-                  hasComparand={false}
-                  timesLinkable={false}
-                />
-              </StaticControl>
-
               <StaticControl position="bottomleft">{mapLegend}</StaticControl>
             </DataMap>
           ) : (

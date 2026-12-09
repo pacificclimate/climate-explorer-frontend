@@ -1,7 +1,8 @@
 import React, { forwardRef } from "react";
 import {
   BsInfoCircleFill,
-  BsList,
+  BsGearFill,
+  BsLayersFill,
   BsUpload,
   BsDownload,
   BsArrowLeftRight,
@@ -12,7 +13,8 @@ import {
 
 const glyphs = {
   "info-sign": BsInfoCircleFill,
-  "menu-hamburger": BsList,
+  settings: BsGearFill,
+  layers: BsLayersFill,
   "open-file": BsUpload,
   "save-file": BsDownload,
   transfer: BsArrowLeftRight,

@@ -4,7 +4,13 @@ import { Button } from "react-bootstrap";
 
 export default function GeoloaderButton(props) {
   return (
-    <Button variant="light" size="sm" onClick={props.open} title={props.title}>
+    <Button
+      className="map-tool-button"
+      variant="light"
+      onClick={props.open}
+      title={props.title}
+      aria-label={props.title}
+    >
       <Icon glyph="open-file" />
     </Button>
   );

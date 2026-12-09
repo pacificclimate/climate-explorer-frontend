@@ -33,8 +33,8 @@ const LeafletControlContainer = ({ children }) => (
 
 const mapSettingsControl = (
   <span>
-    <Button variant="light" size="sm">
-      <Icon glyph="menu-hamburger" />
+    <Button className="map-tool-button" variant="light">
+      <Icon glyph="settings" />
     </Button>{" "}
     (Map Settings)
   </span>

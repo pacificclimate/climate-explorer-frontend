@@ -31,8 +31,11 @@ export default class TimeLinkButton extends React.PureComponent {
       <OverlayTrigger placement="bottom" overlay={this.tooltip()}>
         <Button
           variant="light"
+          size="sm"
           disabled={!this.props.timesLinkable}
           active={this.props.linkTimes}
+          aria-label="Link raster and isoline timestamps"
+          aria-pressed={Boolean(this.props.linkTimes)}
           onClick={this.props.onClick}
         >
           <Icon glyph="transfer" />
