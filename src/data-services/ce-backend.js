@@ -1,5 +1,5 @@
 import urljoin from "url-join";
-import axios from "axios/index";
+import get from "./http.js";
 import flow from "lodash/fp/flow";
 import fp from "lodash/fp";
 import { timestampToYear } from "../core/util";
@@ -46,8 +46,7 @@ const transformMetadata = (metadata) =>
 
 export function getMetadata(ensemble_name) {
   // Get all the metadata for `ensemble_name` and transform it to CE form.
-  return axios({
-    baseURL: urljoin(window.env.REACT_APP_CE_BACKEND_URL, "multimeta"),
+  return get(urljoin(window.env.REACT_APP_CE_BACKEND_URL, "multimeta"), {
     params: {
       ensemble_name,
       extras: "filepath",
@@ -60,8 +59,7 @@ export function getMetadata(ensemble_name) {
 export function getPercentileMetadata(ensemble_name) {
   // Get all metadata for all percentile datasets in `ensemble_name`
   // and transform it to CE form.
-  return axios({
-    baseURL: urljoin(window.env.REACT_APP_CE_BACKEND_URL, "multimeta"),
+  return get(urljoin(window.env.REACT_APP_CE_BACKEND_URL, "multimeta"), {
     params: {
       ensemble_name,
       climatological_statistic: "percentile",
@@ -73,8 +71,7 @@ export function getPercentileMetadata(ensemble_name) {
 }
 
 function getTimeMetadata(uniqueId) {
-  return axios({
-    baseURL: urljoin(window.env.REACT_APP_CE_BACKEND_URL, "metadata"),
+  return get(urljoin(window.env.REACT_APP_CE_BACKEND_URL, "metadata"), {
     params: {
       // Note misleading naming: Param model_id is actually unique_id. FFS.
       model_id: uniqueId,
@@ -88,8 +85,7 @@ function getTimeseries({ variable_id, unique_id }, area) {
   // Get the timeseries for the specified `variable_id`, `unique_id` and
   // `area`. (`variable_id` and `unique_id` are typically components of a
   // metadata object, hence their grouping like this.)
-  return axios({
-    baseURL: urljoin(window.env.REACT_APP_CE_BACKEND_URL, "timeseries"),
+  return get(urljoin(window.env.REACT_APP_CE_BACKEND_URL, "timeseries"), {
     params: {
       id_: unique_id || null,
       variable: variable_id,
@@ -146,8 +142,7 @@ function getData({
     query_params["climatological_statistic"] = climatological_statistic;
   }
 
-  return axios({
-    baseURL: urljoin(window.env.REACT_APP_CE_BACKEND_URL, "data"),
+  return get(urljoin(window.env.REACT_APP_CE_BACKEND_URL, "data"), {
     params: query_params,
   });
 }
@@ -179,8 +174,7 @@ function getStats({
   //    }
   //  }
   const emission = guessExperimentFormatFromVariable(variable_id, experiment);
-  return axios({
-    baseURL: urljoin(window.env.REACT_APP_CE_BACKEND_URL, "multistats"),
+  return get(urljoin(window.env.REACT_APP_CE_BACKEND_URL, "multistats"), {
     params: {
       ensemble_name: ensemble_name,
       model: model_id,
@@ -196,16 +190,15 @@ function getStats({
 export function getWatershed({ ensemble_name, area }) {
   // Query the "watershed" API endpoint to get information on the
   // physical geology of the watershed.
-  return axios({
-    baseURL: urljoin(
-      window.env.REACT_APP_CE_BACKEND_URL,
-      "streamflow/watershed",
-    ),
-    params: {
-      ensemble_name: getWatershedGeographyName(ensemble_name),
-      station: area,
+  return get(
+    urljoin(window.env.REACT_APP_CE_BACKEND_URL, "streamflow/watershed"),
+    {
+      params: {
+        ensemble_name: getWatershedGeographyName(ensemble_name),
+        station: area,
+      },
     },
-  });
+  );
 }
 
 // Downscaled GCM data has experiment strings like 'historical,rcp26'
@@ -229,8 +222,8 @@ function getWatershedGeographyName(ensemble) {
     bc_moti: "peace_watershed",
     upper_fraser: "upper_fraser_watershed",
     fraser: "fraser_watershed",
-      frapce: "frapce_watershed",
-      fraser_peace_columbia: "fraser_peace_columbia_watershed",
+    frapce: "frapce_watershed",
+    fraser_peace_columbia: "fraser_peace_columbia_watershed",
   }[ensemble];
 }
 

@@ -3,7 +3,7 @@
  * Compatible with any ncWMS server which fulfills the `minmax`
  * `GetMetadata` requests.
  */
-import axios from "axios";
+import get from "../data-services/http.js";
 import L from "leaflet";
 
 var ncWMSAutoscaleControl = L.Control.extend({
@@ -45,7 +45,8 @@ var ncWMSAutoscaleControl = L.Control.extend({
      * Get min/max for current view then update layer params
      */
     this.layers.forEach((layer) => {
-      axios(layer._url, {
+      const requestedLayers = layer.wmsParams.layers;
+      get(layer._url, {
         params: {
           request: "GetMetadata",
           item: "minmax",
@@ -62,7 +63,7 @@ var ncWMSAutoscaleControl = L.Control.extend({
         },
       }).then((response) => {
         this.layers.forEach((layer) => {
-          if (layer.wmsParams.layers === response.config.params.layers) {
+          if (layer.wmsParams.layers === requestedLayers) {
             layer.setParams({
               colorscalerange: response.data.min + "," + response.data.max,
             });
