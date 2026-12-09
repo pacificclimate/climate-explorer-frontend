@@ -49,9 +49,14 @@ class CanadaBaseMap extends React.Component {
 
   render() {
     const center = _.pick(this.props.origin, "lat", "lng");
+    // Leave one-finger scrolling to the page. Leaflet's touch zoom handles
+    // both panning and pinching with two fingers.
+    const allowSinglePointerDrag =
+      !window.matchMedia?.("(pointer: coarse)").matches;
     return (
       <MapContainer
         pmIgnore={false}
+        dragging={allowSinglePointerDrag}
         crs={this.props.crs}
         center={center}
         zoom={this.props.origin.zoom}

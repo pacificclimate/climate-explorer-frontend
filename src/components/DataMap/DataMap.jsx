@@ -78,7 +78,7 @@ import { makeHandleLeafletRef } from "../../core/react-leaflet-utils";
 import CanadaBaseMap from "../CanadaBaseMap/CanadaBaseMap.jsx";
 import DataLayer from "./DataLayer";
 import NcWMSColorbarControl from "../NcWMSColorbarControl/NcWMSColorbarControl.js";
-import NcWMSAutosetColorscaleControl from "../NcWMSAutosetColorscaleControl/NcWMSAutosetColorscaleControl.js";
+import NcWMSAutosetColorscaleControl from "../NcWMSAutosetColorscaleControl/NcWMSAutosetColorscaleControl.jsx";
 import { layerParamsPropTypes } from "../../types/types.js";
 import StaticControl from "../StaticControl/StaticControl.jsx";
 
@@ -100,6 +100,7 @@ class DataMap extends React.Component {
     activeGeometryStyle: PropTypes.object.isRequired,
     inactiveGeometryStyle: PropTypes.object.isRequired,
     children: PropTypes.node,
+    mapSettings: PropTypes.element,
     pointSelect: PropTypes.bool,
     watershedEnsemble: PropTypes.string,
   };
@@ -315,6 +316,23 @@ class DataMap extends React.Component {
       },
     }));
 
+  handleAutoscale = () => {
+    for (const layerType of ["raster", "isoline"]) {
+      const layer = this.layerRefs[layerType];
+      if (!layer) continue;
+
+      const layerName = layer.wmsParams.layers;
+      this.updateLayerRange(layerType, this.props, ({ min, max }) => {
+        if (
+          this.layerRefs[layerType] === layer &&
+          layer.wmsParams.layers === layerName
+        ) {
+          layer.setParams({ colorscalerange: `${min},${max}` });
+        }
+      });
+    }
+  };
+
   // Lifecycle event handlers
 
   shouldComponentUpdate(nextProps, nextState) {
@@ -325,8 +343,6 @@ class DataMap extends React.Component {
   }
 
   render() {
-    // TODO: Add positioning for autoset
-
     const dataLayers = DataMap.layerTypes.map(
       (layerType) =>
         this.props[layerType] && (
@@ -353,15 +369,18 @@ class DataMap extends React.Component {
         <LayerOpacityControl
           layerOpacity={this.state.layerOpacity}
           onChange={this.handleChangeLayerOpacity}
+          mapSettings={this.props.mapSettings}
+          autoscale={
+            <NcWMSAutosetColorscaleControl
+              onClick={this.handleAutoscale}
+              disabled={!this.state.rasterLayer && !this.state.isolineLayer}
+            />
+          }
         />
 
         <NcWMSColorbarControl
           layer={this.state.rasterLayer}
           {...this.props.raster} // update when any raster prop changes
-        />
-
-        <NcWMSAutosetColorscaleControl
-          layers={[this.state.rasterLayer, this.state.isolineLayer]}
         />
 
         <NcWMSColorbarControl

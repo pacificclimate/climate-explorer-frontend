@@ -1,9 +1,7 @@
 import Icon from "../Icon/Icon";
-import React, { PureComponent } from "react";
+import React, { cloneElement, createRef, PureComponent } from "react";
 import PropTypes from "prop-types";
-import { Container, Row, Col, Button } from "react-bootstrap";
-
-import layersIcon from "leaflet/dist/images/layers.png";
+import { Button } from "react-bootstrap";
 
 import _ from "lodash";
 
@@ -13,16 +11,32 @@ import StaticControl from "../StaticControl/StaticControl.jsx";
 
 import "./LayerOpacityControl.css";
 
+function LayerVisibilityButton({ visible, label, onClick, text }) {
+  return (
+    <Button
+      className={text ? undefined : "layer-visibility-toggle"}
+      variant="light"
+      size="sm"
+      aria-label={`${visible ? "Hide" : "Show"} ${label}`}
+      onClick={onClick}
+    >
+      <Icon glyph={visible ? "eye-close" : "eye-open"} /> {text}
+    </Button>
+  );
+}
+
 export default class LayerOpacityControl extends PureComponent {
   static propTypes = {
     layerOpacity: PropTypes.object.isRequired,
     onChange: PropTypes.func.isRequired,
+    mapSettings: PropTypes.element,
+    autoscale: PropTypes.node,
   };
 
   constructor(props) {
     super(props);
     this.state = {
-      showControls: false,
+      activePanel: null,
       layerState: _.mapValues(props.layerOpacity, () => ({
         visible: true,
         prevOpacity: 0,
@@ -31,8 +45,51 @@ export default class LayerOpacityControl extends PureComponent {
     };
   }
 
-  handleMouseEnter = () => this.setState({ showControls: true });
-  handleMouseLeave = () => this.setState({ showControls: false });
+  layerButton = createRef();
+
+  mapButton = createRef();
+
+  toolbar = createRef();
+
+  controlId = _.uniqueId("layer-opacity-");
+
+  componentDidUpdate(_prevProps, prevState) {
+    const open = Boolean(this.state.activePanel);
+    if (open === Boolean(prevState.activePanel)) return;
+
+    if (open) {
+      // Leaflet controls can stop clicks from bubbling to the document.
+      document.addEventListener("click", this.handleOutsideClick, true);
+    } else {
+      document.removeEventListener("click", this.handleOutsideClick, true);
+    }
+  }
+
+  componentWillUnmount() {
+    document.removeEventListener("click", this.handleOutsideClick, true);
+  }
+
+  togglePanel = (panel) =>
+    this.setState(({ activePanel }) => ({
+      activePanel: activePanel === panel ? null : panel,
+    }));
+
+  handleOutsideClick = (event) => {
+    if (!this.toolbar.current.contains(event.target)) {
+      this.setState({ activePanel: null });
+    }
+  };
+
+  handleKeyDown = (event) => {
+    const { activePanel } = this.state;
+    if (event.key === "Escape" && activePanel) {
+      event.stopPropagation();
+      this.setState({ activePanel: null });
+      const button =
+        activePanel === "layers" ? this.layerButton : this.mapButton;
+      button.current.focus();
+    }
+  };
 
   changeLayerVisibility = (layerType, visible) => {
     // Change specified layer's visibility.
@@ -101,89 +158,118 @@ export default class LayerOpacityControl extends PureComponent {
     });
   };
 
-  formatLabel = (value) => `${(value * 100).toFixed(0)}%`;
-
   render() {
-    // TODO: Extract this to a separate component
-    const LayerVisibilityButton = ({ layerVisibility, onClick }) => (
-      <Button variant="light" size="sm" onClick={onClick}>
-        <Icon glyph={layerVisibility ? "eye-open" : "eye-close"} />
-      </Button>
+    // Leaflet stacks the isoline legend above the raster legend.
+    const layers = _.sortBy(
+      Object.entries(this.props.layerOpacity),
+      ([layerType]) => layerType !== "isoline",
     );
-
-    // One Row per layer containing controls for managing that layer's vis.
-    const layerVisibilityControls = Object.entries(this.props.layerOpacity).map(
-      ([layerType, opacity]) => {
-        const visible = this.state.layerState[layerType].visible;
-        return (
-          <Row key={layerType} className="layer-controls">
-            <Row>
-              <Col xl={1} className="visibility-toggle">
-                <LayerVisibilityButton
-                  layerVisibility={!visible}
-                  onClick={this.changeLayerVisibility.bind(
-                    this,
-                    layerType,
-                    undefined,
-                  )}
-                />
-              </Col>
-              <Col xl={10} className="layer-identifier">
-                {`Climate ${layerType} layer`}
-              </Col>
-            </Row>
-            {visible && (
-              <Row className="opacity">
-                <Col xl={1} className="opacity-icon">
-                  <Icon glyph={"adjust"} />
-                </Col>
-                <Col xl={10} className="opacity-control">
-                  <InputRange
-                    // step=0.0499 ensures can go up to 100%
-                    // presumed rounding error means 0.05 won't work
-                    minValue={0}
-                    maxValue={1}
-                    step={0.0499}
-                    formatLabel={this.formatLabel}
-                    value={opacity}
-                    onChange={this.props.onChange.bind(this, layerType)}
-                  />
-                </Col>
-              </Row>
-            )}
-          </Row>
-        );
-      },
-    );
+    const hasMultipleLayers = layers.length > 1;
+    const layersOpen = this.state.activePanel === "layers";
+    const mapOpen = this.state.activePanel === "map";
+    const layersPanelId = `${this.controlId}-layers-panel`;
+    const mapPanelId = `${this.controlId}-map-panel`;
+    const layerVisibilityControls = layers.map(([layerType, opacity]) => {
+      const visible = this.state.layerState[layerType].visible;
+      const labelId = `${this.controlId}-${layerType}`;
+      const opacityId = `${labelId}-opacity`;
+      return (
+        <div key={layerType} className="layer-controls">
+          <div className="layer-row">
+            <span className="layer-name" id={labelId}>
+              {layerType}
+            </span>
+            <LayerVisibilityButton
+              visible={visible}
+              label={`${layerType} layer`}
+              onClick={() => this.changeLayerVisibility(layerType)}
+            />
+          </div>
+          {visible && (
+            <div className="opacity">
+              <span className="visually-hidden" id={opacityId}>
+                opacity
+              </span>
+              <InputRange
+                // step=0.0499 ensures can go up to 100%
+                // presumed rounding error means 0.05 won't work
+                minValue={0}
+                maxValue={1}
+                step={0.0499}
+                ariaLabelledby={`${labelId} ${opacityId}`}
+                value={opacity}
+                onChange={this.props.onChange.bind(this, layerType)}
+              />
+            </div>
+          )}
+        </div>
+      );
+    });
 
     return (
-      <StaticControl position={"topright"}>
+      <StaticControl
+        position="topright"
+        style={{ background: "transparent", border: 0 }}
+      >
         <div
-          className={"LayerOpacityControl"}
-          onMouseEnter={this.handleMouseEnter}
-          onMouseLeave={this.handleMouseLeave}
+          className="LayerOpacityControl"
+          ref={this.toolbar}
+          onKeyDown={this.handleKeyDown}
         >
-          {this.state.showControls ? (
-            <Container fluid className="layer-controls-container">
-              {_.keys(this.props.layerOpacity).length > 1 && (
-                <Row className="layer-controls">
-                  <Col xl={1} className="visibility-toggle">
-                    <LayerVisibilityButton
-                      layerVisibility={!this.state.allLayersVisible}
-                      onClick={this.toggleAllLayersVisiblility}
-                    />
-                  </Col>
-                  <Col xl={10} className="layer-identifier">
-                    All climate layers
-                  </Col>
-                </Row>
+          <Button
+            className="map-tool-button"
+            ref={this.layerButton}
+            variant="light"
+            title="Layer settings"
+            aria-label="Layer settings"
+            aria-expanded={layersOpen}
+            aria-controls={layersOpen ? layersPanelId : undefined}
+            onClick={() => this.togglePanel("layers")}
+          >
+            <Icon glyph="layers" />
+          </Button>
+          {layersOpen && (
+            <div
+              className="layer-controls-container map-popout"
+              id={layersPanelId}
+            >
+              <div className="layer-controls-heading">
+                <span>Layer settings</span>
+                {!hasMultipleLayers && this.props.autoscale}
+              </div>
+              {hasMultipleLayers && (
+                <div className="layer-actions">
+                  <LayerVisibilityButton
+                    visible={this.state.allLayersVisible}
+                    label="all climate layers"
+                    onClick={this.toggleAllLayersVisiblility}
+                    text={this.state.allLayersVisible ? "Hide all" : "Show all"}
+                  />
+                  {this.props.autoscale}
+                </div>
               )}
               {layerVisibilityControls}
-            </Container>
-          ) : (
-            <Button variant="light">
-              <img alt="" src={layersIcon} />
-            </Button>
+            </div>
+          )}
+          {this.props.mapSettings && (
+            <>
+              <Button
+                className="map-tool-button"
+                ref={this.mapButton}
+                variant="light"
+                title="Map Settings"
+                aria-label="Map Settings"
+                aria-expanded={mapOpen}
+                aria-controls={mapOpen ? mapPanelId : undefined}
+                onClick={() => this.togglePanel("map")}
+              >
+                <Icon glyph="settings" />
+              </Button>
+              {cloneElement(this.props.mapSettings, {
+                id: mapPanelId,
+                show: mapOpen,
+              })}
+            </>
           )}
         </div>
       </StaticControl>
