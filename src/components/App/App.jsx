@@ -31,13 +31,8 @@ import "../../../node_modules/react-input-range/lib/css/index.css";
  *
  * @returns string The base URL of the app
  */
-const getBaseName = () => {
-  if (window.env.PUBLIC_URL?.indexOf(".") >= 0) {
-    return new URL(window.env.PUBLIC_URL).pathname;
-  }
-
-  return "";
-};
+const getBaseName = () =>
+  new URL(window.env.PUBLIC_URL || "/", window.location.origin).pathname;
 
 export default class App extends React.Component {
   constructor(props) {

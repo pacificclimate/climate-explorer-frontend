@@ -19,6 +19,6 @@ services:
     #image: pcic/station-data-portal-frontend:${PCEX_TAG}
     container_name: station-data-portal-frontend
     volumes:
-      - ./config.js:/app/config.js
+      - ./config.js:/app/config.js:ro
     ports:
       - "${PCEX_PORT}:8080"
