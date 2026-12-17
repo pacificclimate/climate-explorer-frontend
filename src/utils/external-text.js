@@ -1,4 +1,4 @@
-import axios from "axios";
+import get from "../data-services/http.js";
 import yaml from "js-yaml";
 
 export function makeYamlLoader(url) {
@@ -8,8 +8,7 @@ export function makeYamlLoader(url) {
   // argument `setTexts` with the resulting object. Any error thrown during
   // this process is logged to the console (and `setTexts` is not called).
   return function (setTexts) {
-    axios
-      .get(url, { responseType: "text" })
+    get(url, { responseType: "text" })
       .then((response) => response.data)
       .then(yaml.safeLoad)
       .then(setTexts)

@@ -1,6 +1,6 @@
 import L from "leaflet";
 import { getVariableOptions, PRECISION } from "../../core/util";
-import axios from "axios/index";
+import get from "../../data-services/http.js";
 
 function round(number, places) {
   return Math.round(number * Math.pow(10, places)) / Math.pow(10, places);
@@ -120,8 +120,7 @@ const LeafletNcWMSColorbarControl = L.Control.extend({
       }
 
       // TODO: https://github.com/pacificclimate/climate-explorer-frontend/issues/124
-      var getLayerInfo = axios(this.layer._url, {
-        dataType: "json",
+      var getLayerInfo = get(this.layer._url, {
         params: {
           request: "GetMetadata",
           item: "layerDetails",
@@ -149,7 +148,7 @@ const LeafletNcWMSColorbarControl = L.Control.extend({
           bbox = [-150, 40, -50, 90];
         }
         // TODO: https://github.com/pacificclimate/climate-explorer-frontend/issues/124
-        return axios(this.layer._url, {
+        return get(this.layer._url, {
           params: {
             request: "GetMetadata",
             item: "minmax",

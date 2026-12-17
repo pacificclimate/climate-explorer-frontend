@@ -10,7 +10,7 @@
 
 import _ from "lodash";
 import XLSX from "xlsx/xlsx.js";
-import * as filesaver from "filesaver.js";
+import { saveAs } from "../utils/download";
 import {
   timeResolutionIndexToTimeOfYear,
   PRECISION,
@@ -134,7 +134,7 @@ var exportDataToWorksheet = function (
   }
 
   // serve file for download
-  filesaver.saveAs(out_data, outputFilename);
+  saveAs(out_data, outputFilename);
 };
 
 /*********************************************************
