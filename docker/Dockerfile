@@ -1,24 +1,16 @@
-FROM node:24-bookworm-slim
+FROM nginx/nginx-unprivileged:1.30.8-alpine-slim
 
-RUN apt-get update && \
-    apt-get upgrade -y && \
-    rm -rf /var/lib/apt/lists/*
+USER root
+RUN apk upgrade --no-cache zlib busybox busybox-binsh ssl_client
 
-RUN npm install --global npm@12 --ignore-scripts --min-release-age=7 && \
-    test "$(node --version | cut -d. -f1 | tr -d v)" = "24" && \
-    test "$(npm --version | cut -d. -f1)" = "12" && \
-    npm install --global serve@14.2.8 --ignore-scripts --min-release-age=7 && \
-    npm cache clean --force && \
-    rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
-    /opt/yarn-v* /usr/local/bin/yarn /usr/local/bin/yarnpkg
+COPY --chown=10001:10001 build /app
+COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY docker/entrypoint.sh docker/configure-public-url.sh /usr/local/bin/
 
-COPY --chown=node build /app
-COPY --chown=node docker/entrypoint.sh /app/docker/entrypoint.sh
-COPY --chown=node docker/configure-public-url.mjs /app/docker/configure-public-url.mjs
 WORKDIR /app
-
-USER node
+USER 10001:10001
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 CMD [ "node", "-e", "fetch('http://localhost:8080/healthcheck.js', { signal: AbortSignal.timeout(5000) }).then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))" ]
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 CMD ["wget", "-q", "-T", "5", "-O", "/dev/null", "http://127.0.0.1:8080/healthcheck.js"]
 
-ENTRYPOINT ["docker/entrypoint.sh"]
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["nginx", "-g", "daemon off;"]

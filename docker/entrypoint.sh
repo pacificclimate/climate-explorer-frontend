@@ -1,5 +1,5 @@
 #!/bin/sh
-set -e
+set -eu
 
-node docker/configure-public-url.mjs
-exec serve -s . -l 8080
+sh /usr/local/bin/configure-public-url.sh /app /tmp/pcex-public-path.conf
+exec "$@"
