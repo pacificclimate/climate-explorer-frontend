@@ -226,6 +226,12 @@ Specifically:
 | External texts   | `REACT_APP_EXTERNAL_TEXT`    | external-text/default.yaml |
 | Variable options | `REACT_APP_VARIABLE_OPTIONS` | variable-options.yaml      |
 
+Canadian EEZ boundaries use `REACT_APP_EEZ_GEOJSON_URL` in `config.js`.
+By default they load from `/tiles/eez/eez_boundaries_canada_v12.geojson` on the application's origin.
+`npm run start` proxies this path to Beehive, including when Vite runs inside the devcontainer.
+In production, serve the file at that path on the application’s origin or configure the URL in the deployment's `config.js`.
+Set this option to an empty string to disable the overlay, or to another URL to use a different boundary file.
+
 During a build (`npm run build`),
 files in the `public` folder are copied directly by Vite, without bundling, to the build directory (normally, `./build`).
 Files in the `build` folder can be updated on the fly, so that changes to them can be made without creating
