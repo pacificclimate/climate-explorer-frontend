@@ -5,11 +5,12 @@ import { noop } from "lodash";
 import { meta, times } from "../../../test_support/data";
 
 describe("with one variable", () => {
-  it("renders without crashing", () => {
-    const div = document.createElement("div");
-    render(
+  it("shows the controls only while the panel is open", () => {
+    const container = document.createElement("div");
+    const settings = (show) => (
       <MapSettings
-        title="Map Settings"
+        id="map-settings"
+        show={show}
         meta={meta}
         dataSpec="r1i1p1 1961-1990"
         onDataSpecChange={noop}
@@ -25,8 +26,12 @@ describe("with one variable", () => {
         }}
         hasComparand={false}
         timesLinkable={false}
-      />,
-      div,
+      />
     );
+    render(settings(false), container);
+    expect(container.querySelector("section")).toBeNull();
+    render(settings(true), container);
+    expect(container.querySelector("h2").textContent).toBe("Map Settings");
+    expect(container.textContent).toContain("Raster");
   });
 });

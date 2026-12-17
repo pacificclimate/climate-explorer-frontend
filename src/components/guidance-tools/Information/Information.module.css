@@ -1,4 +1,9 @@
-:local(.icon) {
-  top: 0.15em;
-  left: 0.3em;
+.icon:global(.pcic-icon) {
+  top: -0.0625em;
+  margin-inline-start: 0.3em;
+  vertical-align: middle;
+}
+
+.icon svg {
+  display: block;
 }
