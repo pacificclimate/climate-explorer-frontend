@@ -1,5 +1,20 @@
 # News / Release Notes
 
+## 2.9.0
+
+_17-Dec-2026_
+
+- [Standardize JSX file extensions](https://github.com/pacificclimate/climate-explorer-frontend/pull/484)
+- [Replace Create React App and Jest with Vite and Vitest](https://github.com/pacificclimate/climate-explorer-frontend/pull/487)
+- [Replace Leaflet Draw with Leaflet-Geoman](https://github.com/pacificclimate/climate-explorer-frontend/pull/489)
+- [Upgrade to React 18, React-Leaflet 4 and Leaflet 1.9](https://github.com/pacificclimate/climate-explorer-frontend/pull/490)
+- [Migrate automated tests to React 18](https://github.com/pacificclimate/climate-explorer-frontend/pull/491)
+- [Resolve React deprecation warnings and reduce redundant map redraws](https://github.com/pacificclimate/climate-explorer-frontend/pull/492)
+- [Upgrade Bootstrap, table components and React Router](https://github.com/pacificclimate/climate-explorer-frontend/pull/495)
+- [Address dependency vulnerabilities and remove unnecessary dependencies](https://github.com/pacificclimate/climate-explorer-frontend/pull/497)
+- [Add Canadian Exclusive Economic Zone (EEZ) boundaries to the basemap](https://github.com/pacificclimate/climate-explorer-frontend/pull/498)
+- [Replace Node.js production serving with unprivileged nginx](https://github.com/pacificclimate/climate-explorer-frontend/pull/500)
+
 ## 2.8.2
 
 _02-Dec-2026_
